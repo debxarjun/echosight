@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Menu,
   Settings,
@@ -34,13 +34,22 @@ const MODE_LABELS = {
 };
 
 export default function Dashboard() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const startCameraOnOpen = location.state?.startCamera === true;
   const [currentMode, setCurrentMode] = useState('general');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [lastImage, setLastImage] = useState(null);
 
+  const handleAutoStartHandled = useCallback(() => {
+    if (location.state?.startCamera) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.pathname, location.state, navigate]);
+
   const { autoSpeak } = useSettings();
   const { isAnalyzing, analysisStatus, result, error, analyzeImage, clearResult } = useAI();
-  const { isSpeaking, isPaused, speak, pause, resume, stop, repeat } = useSpeech();
+  const { isSpeaking, isPaused, speak, speakAnnouncement, pause, resume, stop, repeat } = useSpeech();
   const { addScan } = useScanHistory();
 
   const handleModeChange = useCallback(
@@ -150,8 +159,13 @@ export default function Dashboard() {
               onImageCaptured={handleImageCaptured}
               isAnalyzing={isAnalyzing}
               analysisStatus={analysisStatus}
+              autoStartCamera={startCameraOnOpen}
+              onAutoStartHandled={handleAutoStartHandled}
               lastCapturedImage={lastImage}
               onModeChange={handleModeChange}
+              onSpeakAnnouncement={speakAnnouncement}
+              onStopSpeech={stop}
+              onRepeatSpeech={repeat}
             />
           </section>
 

@@ -17,31 +17,35 @@ import {
 export default function Help() {
   const steps = [
     {
-      title: '1. Connect Your Gemini API Key',
+      title: '1. Voice control starts automatically',
       description:
-        'Navigate to Settings and paste your Google Gemini API key. This powers the multimodal computer vision analysis.'
+        'When the home page or camera workspace opens, EchoSight starts listening for commands. Your browser may ask for microphone access. Some browsers use an online speech service. Say “voice status” or “help” to hear the available commands.'
     },
     {
-      title: '2. Select Your Vision Mode',
+      title: '2. Start the camera by voice',
       description:
-        'Choose from Scene Description, Currency Detection, Medicine Label Reader, Food Package Scanner, or Text Reader from the sidebar or bottom bar.'
+        'Say “start camera” or “open camera”. The camera stays off until you ask for it; your browser may ask for camera access the first time.'
     },
     {
-      title: '3. Aim Camera & Tap Capture',
+      title: '3. Capture and listen',
       description:
-        'Tap the large circular capture button (or press Space / Enter when focused). You can also upload any image file from your device.'
+        'Say “capture”, “scan”, or “take a photo”. EchoSight announces the capture and reads the result aloud in your selected language. Say “currency”, “medicine”, “food”, or “text” to switch reader modes.'
     },
     {
-      title: '4. Listen to Voice Narration',
+      title: '4. Stop or repeat',
       description:
-        'EchoSight immediately speaks aloud the description in your chosen language (English, Hindi, or Bengali). Use the playback bar to pause, resume, or replay.'
+        'Say “stop camera” or “close camera” to turn off the camera. Say “stop talking” to stop narration, or “repeat” to hear the last result again.'
     }
   ];
 
   const keyboardShortcuts = [
-    { key: 'Voice: "Capture" / "Scan"', action: 'Trigger immediate hands-free camera snapshot and analysis' },
+    { key: 'Voice: "Start camera" / "Open camera"', action: 'Start the camera hands-free' },
+    { key: 'Voice: "Capture" / "Scan" / "Take a photo"', action: 'Capture an image and begin analysis' },
+    { key: 'Voice: "Stop camera" / "Close camera"', action: 'Stop the camera and close its stream' },
+    { key: 'Voice: "Stop talking" / "Repeat"', action: 'Stop narration or replay the latest result' },
+    { key: 'Voice: "Voice on" / "Voice off"', action: 'Turn spoken result playback on or off; voice command listening stays on' },
+    { key: 'Voice: "Voice status" / "Help"', action: 'Hear the available voice commands' },
     { key: 'Voice: "Currency" / "Medicine" / "Food" / "Text"', action: 'Switch active AI vision reader mode' },
-    { key: 'Voice: "Stop" / "Repeat"', action: 'Pause narration or replay description from beginning' },
     { key: 'Tab / Shift + Tab', action: 'Navigate between buttons, inputs, and controls' },
     { key: 'Enter / Space', action: 'Activate buttons, links, and capture image' },
     { key: 'Escape', action: 'Close mobile drawer menu or cancel actions' },

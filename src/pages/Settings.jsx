@@ -266,7 +266,7 @@ export default function Settings() {
                   Voice Output
                 </label>
                 <p className="text-xs sm:text-sm text-gray-400">
-                  Read aloud AI scene descriptions and results using text-to-speech
+                  Read results aloud. Hands-free commands start automatically on the home and camera workspace pages and use your microphone; your browser may ask for access. Some browsers send voice audio to their speech service and need internet. Say “voice off” or “voice on” to mute or restore spoken output; command listening stays active.
                 </p>
               </div>
 

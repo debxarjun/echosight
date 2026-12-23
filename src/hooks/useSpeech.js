@@ -20,6 +20,7 @@ export function useSpeech() {
   const lastTextRef = useRef('');
   const lastLangRef = useRef(defaultLang);
   const utteranceRef = useRef(null);
+  const echoGuardTimerRef = useRef(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -30,6 +31,9 @@ export function useSpeech() {
   const stop = useCallback(() => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
+      window._echosight_tts_active = false;
+      if (echoGuardTimerRef.current) window.clearTimeout(echoGuardTimerRef.current);
+      echoGuardTimerRef.current = null;
     }
     setIsSpeaking(false);
     setIsPaused(false);
@@ -51,7 +55,7 @@ export function useSpeech() {
   }, []);
 
   const speak = useCallback(
-    (text, lang) => {
+    (text, lang, remember = true) => {
       if (!text || !voiceEnabled) {
         return;
       }
@@ -61,14 +65,19 @@ export function useSpeech() {
         return;
       }
 
-      // Stop any ongoing speech
+      // Keep microphone recognition from reacting to EchoSight's own spoken output.
       window.speechSynthesis.cancel();
+      window._echosight_tts_active = true;
+      if (echoGuardTimerRef.current) window.clearTimeout(echoGuardTimerRef.current);
+      echoGuardTimerRef.current = null;
 
       const selectedLang = lang || defaultLang;
       const bcpCode = LANG_MAP[selectedLang] || LANG_MAP[defaultLang] || 'en-IN';
 
-      lastTextRef.current = text;
-      lastLangRef.current = selectedLang;
+      if (remember) {
+        lastTextRef.current = text;
+        lastLangRef.current = selectedLang;
+      }
 
       // Clean up markdown formatting for natural voice output
       const cleanText = text
@@ -94,18 +103,30 @@ export function useSpeech() {
         utterance.voice = matchedVoice;
       }
 
+      const releaseEchoGuard = () => {
+        if (echoGuardTimerRef.current) window.clearTimeout(echoGuardTimerRef.current);
+        echoGuardTimerRef.current = window.setTimeout(() => {
+          window._echosight_tts_active = false;
+          echoGuardTimerRef.current = null;
+        }, 1000);
+      };
+
       utterance.onstart = () => {
+        window._echosight_tts_active = true;
         setIsSpeaking(true);
         setIsPaused(false);
       };
 
       utterance.onend = () => {
+        if (utteranceRef.current !== utterance) return;
         setIsSpeaking(false);
         setIsPaused(false);
         utteranceRef.current = null;
+        releaseEchoGuard();
       };
 
       utterance.onerror = (event) => {
+        if (utteranceRef.current !== utterance) return;
         // 'canceled' or 'interrupted' errors are normal when cancel() is invoked
         if (event.error !== 'canceled' && event.error !== 'interrupted') {
           console.warn('Speech synthesis error:', event.error);
@@ -113,6 +134,7 @@ export function useSpeech() {
         setIsSpeaking(false);
         setIsPaused(false);
         utteranceRef.current = null;
+        releaseEchoGuard();
       };
 
       utterance.onpause = () => {
@@ -129,6 +151,10 @@ export function useSpeech() {
     [voiceEnabled, voiceSpeed, defaultLang]
   );
 
+  const speakAnnouncement = useCallback((text) => {
+    speak(text, defaultLang, false);
+  }, [speak, defaultLang]);
+
   const repeat = useCallback(() => {
     if (lastTextRef.current) {
       speak(lastTextRef.current, lastLangRef.current);
@@ -140,6 +166,8 @@ export function useSpeech() {
     return () => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
+        window._echosight_tts_active = false;
+        if (echoGuardTimerRef.current) window.clearTimeout(echoGuardTimerRef.current);
       }
     };
   }, []);
@@ -149,6 +177,7 @@ export function useSpeech() {
     isPaused,
     supported,
     speak,
+    speakAnnouncement,
     pause,
     resume,
     stop,

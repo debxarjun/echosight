@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Eye,
   Banknote,
@@ -22,8 +22,72 @@ import {
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import FeatureCard from '../components/FeatureCard';
+import { useVoiceCommands } from '../hooks/useVoiceCommands';
+import { useSpeech } from '../hooks/useSpeech';
+import { useSettings } from '../contexts/SettingsContext';
 
 const Landing = () => {
+  const navigate = useNavigate();
+  const { language, voiceEnabled, setVoiceEnabled } = useSettings();
+  const { speak } = useSpeech();
+  const [voiceAnnouncement, setVoiceAnnouncement] = useState('');
+  const welcomeSpokenRef = useRef(false);
+  const {
+    isListening,
+    supported: voiceSupported,
+    supportChecked: voiceSupportChecked,
+    recognitionError
+  } = useVoiceCommands({
+    language,
+    onOpenApp: ({ startCamera = false } = {}) => navigate('/app', { state: { startCamera } }),
+    onVoiceOutputChange: (enabled) => {
+      if (!enabled) speak('Voice output is turning off.');
+      setVoiceEnabled(enabled);
+    },
+    onHelp: () => speak('Say open app to enter the camera workspace. Once there, say start camera, capture, stop camera, voice on, or voice off.')
+  });
+
+  useEffect(() => {
+    if (!isListening || welcomeSpokenRef.current) return;
+    welcomeSpokenRef.current = true;
+    setVoiceAnnouncement('Voice commands are ready.');
+    speak('EchoSight voice commands are ready. Say help for spoken instructions.');
+  }, [isListening, speak]);
+
+  const previousVoiceOutputRef = useRef(voiceEnabled);
+  useEffect(() => {
+    if (previousVoiceOutputRef.current === voiceEnabled) return;
+    previousVoiceOutputRef.current = voiceEnabled;
+    if (voiceEnabled) {
+      setVoiceAnnouncement('Voice output is on.');
+      speak('Voice output is on.');
+    }
+  }, [voiceEnabled, speak]);
+
+  useEffect(() => {
+    if (!voiceSupportChecked) return;
+    if (!voiceSupported) {
+      setVoiceAnnouncement('Voice commands are unavailable in this browser. Use the Open EchoSight button or a screen reader.');
+    } else if (recognitionError === 'not-allowed' || recognitionError === 'service-not-allowed') {
+      setVoiceAnnouncement('Microphone access is blocked. Allow microphone access for EchoSight in your browser, then refresh.');
+      speak('Microphone access is blocked. Please allow microphone access for EchoSight in your browser, then refresh.');
+    }
+  }, [voiceSupportChecked, voiceSupported, recognitionError, speak]);
+
+  const voiceStatusText = !voiceSupportChecked
+    ? 'Starting voice controls'
+    : !voiceSupported
+      ? 'Voice commands are not supported in this browser'
+      : recognitionError === 'not-allowed' || recognitionError === 'service-not-allowed'
+        ? 'Microphone access is needed for voice commands'
+        : recognitionError === 'network'
+          ? 'Voice recognition needs internet'
+          : recognitionError === 'audio-capture'
+            ? 'Microphone is unavailable'
+            : isListening
+              ? 'Voice commands are listening'
+              : 'Voice commands are paused';
+
   const featureList = [
     {
       icon: Eye,
@@ -107,6 +171,9 @@ const Landing = () => {
     <div className="min-w-full min-h-screen flex flex-col bg-midnight-950 text-white selection:bg-cyan-500 selection:text-midnight-950 font-sans">
       {/* Navigation Bar */}
       <Navbar />
+      <div className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
+        {voiceAnnouncement}
+      </div>
 
       {/* Main Content Landmark */}
       <main id="main-content" className="flex-1 focus:outline-none">
@@ -136,6 +203,10 @@ const Landing = () => {
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/20 text-cyan-300 text-xs sm:text-sm font-medium mb-6">
                   <Sparkles className="w-4 h-4 text-cyan-400" aria-hidden="true" />
                   <span>A voice-first visual assistant</span>
+                </div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-xs sm:text-sm text-gray-300 mb-6" role="status" aria-live="polite">
+                  <span className={`w-2 h-2 rounded-full ${isListening ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} aria-hidden="true" />
+                  <span>{voiceStatusText}</span>
                 </div>
 
                 {/* Main Heading */}

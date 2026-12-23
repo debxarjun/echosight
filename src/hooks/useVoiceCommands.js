@@ -1,234 +1,270 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
 /**
- * Custom hook for hands-free voice control using the Web Speech Recognition API.
+ * Hands-free controls for the camera workspace.
+ * Listening starts automatically when the workspace opens (if supported by the browser).
  */
 export function useVoiceCommands({
   onCapture,
   onModeChange,
+  onStartCamera,
+  onStopCamera,
   onStop,
+  onStopTalking,
   onRepeat,
+  onHelp,
+  onOpenApp,
+  onVoiceOutputChange,
   language = 'en',
   enabled = true
 } = {}) {
   const [isListening, setIsListening] = useState(false);
   const [supported, setSupported] = useState(false);
+  const [supportChecked, setSupportChecked] = useState(false);
   const [lastCommand, setLastCommand] = useState('');
   const [recognitionError, setRecognitionError] = useState(null);
 
   const recognitionRef = useRef(null);
   const shouldListenRef = useRef(false);
-
-  // Callback refs to avoid recreation of recognition instance
-  const onCaptureRef = useRef(onCapture);
-  const onModeChangeRef = useRef(onModeChange);
-  const onStopRef = useRef(onStop);
-  const onRepeatRef = useRef(onRepeat);
+  const manuallyStoppedRef = useRef(false);
+  const enabledRef = useRef(enabled);
+  const restartTimerRef = useRef(null);
+  const callbacksRef = useRef({});
 
   useEffect(() => {
-    onCaptureRef.current = onCapture;
-    onModeChangeRef.current = onModeChange;
-    onStopRef.current = onStop;
-    onRepeatRef.current = onRepeat;
+    enabledRef.current = enabled;
+  }, [enabled]);
+
+  useEffect(() => {
+    callbacksRef.current = {
+      onCapture,
+      onModeChange,
+      onStartCamera,
+      onStopCamera,
+      onStop,
+      onStopTalking,
+      onRepeat,
+      onHelp,
+      onOpenApp,
+      onVoiceOutputChange
+    };
   });
+
+  const startListening = useCallback(() => {
+    const recognition = recognitionRef.current;
+    if (!recognition || !supported) return false;
+
+    manuallyStoppedRef.current = false;
+    shouldListenRef.current = true;
+    setRecognitionError(null);
+    try {
+      recognition.start();
+      return true;
+    } catch (error) {
+      // Calling start while Chrome is already listening is harmless.
+      if (error?.name !== 'InvalidStateError') {
+        shouldListenRef.current = false;
+        setRecognitionError(error?.name || 'unknown');
+      }
+      return false;
+    }
+  }, [supported]);
+
+  const stopListening = useCallback((manual = false) => {
+    if (manual) manuallyStoppedRef.current = true;
+    shouldListenRef.current = false;
+    if (restartTimerRef.current) {
+      window.clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
+
+    try {
+      recognitionRef.current?.stop();
+    } catch {
+      // The recognizer may already have stopped.
+    }
+    setIsListening(false);
+  }, []);
+
+  const toggleListening = useCallback(() => {
+    if (isListening) stopListening(true);
+    else startListening();
+  }, [isListening, startListening, stopListening]);
 
   useEffect(() => {
     const SpeechRecognition =
       typeof window !== 'undefined' &&
       (window.SpeechRecognition || window.webkitSpeechRecognition);
 
-    if (SpeechRecognition) {
-      setSupported(true);
-      const recognition = new SpeechRecognition();
-      recognition.continuous = true;
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      const langMap = {
-        en: 'en-US',
-        hi: 'hi-IN',
-        bn: 'bn-IN'
-      };
-      recognition.lang = langMap[language] || 'en-US';
-
-      recognition.onstart = () => {
-        setIsListening(true);
-        setRecognitionError(null);
-      };
-
-      recognition.onend = () => {
-        // Auto-restart if continuous voice mode is supposed to be active
-        if (shouldListenRef.current) {
-          try {
-            recognition.start();
-          } catch (e) {
-            // Already started or waiting
-          }
-        } else {
-          setIsListening(false);
-        }
-      };
-
-      recognition.onerror = (event) => {
-        if (event.error !== 'no-speech') {
-          console.warn('Voice command recognition error:', event.error);
-          setRecognitionError(event.error);
-        }
-        if (event.error === 'not-allowed') {
-          shouldListenRef.current = false;
-          setIsListening(false);
-        }
-      };
-
-      recognition.onresult = (event) => {
-        const lastIndex = event.results.length - 1;
-        const transcript = event.results[lastIndex][0].transcript.trim().toLowerCase();
-        setLastCommand(transcript);
-
-        // Command Matching:
-        // 1. Capture commands
-        if (
-          transcript.includes('capture') ||
-          transcript.includes('take photo') ||
-          transcript.includes('click') ||
-          transcript.includes('scan') ||
-          transcript.includes('photo') ||
-          transcript.includes('picture') ||
-          transcript.includes('खींचो') ||
-          transcript.includes('फोटो') ||
-          transcript.includes('ছবি')
-        ) {
-          if (onCaptureRef.current) {
-            onCaptureRef.current();
-          }
-          return;
-        }
-
-        // 2. Mode commands
-        if (
-          transcript.includes('currency') ||
-          transcript.includes('money') ||
-          transcript.includes('rupee') ||
-          transcript.includes('पैसा') ||
-          transcript.includes('টাকা')
-        ) {
-          if (onModeChangeRef.current) onModeChangeRef.current('currency');
-          return;
-        }
-
-        if (
-          transcript.includes('medicine') ||
-          transcript.includes('pill') ||
-          transcript.includes('tablet') ||
-          transcript.includes('दवा') ||
-          transcript.includes('ঔষধ')
-        ) {
-          if (onModeChangeRef.current) onModeChangeRef.current('medicine');
-          return;
-        }
-
-        if (
-          transcript.includes('food') ||
-          transcript.includes('snack') ||
-          transcript.includes('खाना') ||
-          transcript.includes('খাবার')
-        ) {
-          if (onModeChangeRef.current) onModeChangeRef.current('food');
-          return;
-        }
-
-        if (
-          transcript.includes('text') ||
-          transcript.includes('read') ||
-          transcript.includes('sign') ||
-          transcript.includes('पढ़ो') ||
-          transcript.includes('পড়ো')
-        ) {
-          if (onModeChangeRef.current) onModeChangeRef.current('text');
-          return;
-        }
-
-        if (
-          transcript.includes('general') ||
-          transcript.includes('surroundings') ||
-          transcript.includes('scene') ||
-          transcript.includes('describe')
-        ) {
-          if (onModeChangeRef.current) onModeChangeRef.current('general');
-          return;
-        }
-
-        // 3. Audio control commands
-        if (
-          transcript.includes('stop') ||
-          transcript.includes('quiet') ||
-          transcript.includes('pause') ||
-          transcript.includes('रुको') ||
-          transcript.includes('থামো')
-        ) {
-          if (onStopRef.current) onStopRef.current();
-          return;
-        }
-
-        if (
-          transcript.includes('repeat') ||
-          transcript.includes('again') ||
-          transcript.includes('फिर से') ||
-          transcript.includes('আবার')
-        ) {
-          if (onRepeatRef.current) onRepeatRef.current();
-          return;
-        }
-      };
-
-      recognitionRef.current = recognition;
-    } else {
+    if (!SpeechRecognition) {
       setSupported(false);
+      setSupportChecked(true);
+      return undefined;
     }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.lang = ({ en: 'en-US', hi: 'hi-IN', bn: 'bn-IN' })[language] || 'en-US';
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      setRecognitionError(null);
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+      if (!shouldListenRef.current || !enabledRef.current) return;
+
+      if (restartTimerRef.current) window.clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = window.setTimeout(() => {
+        restartTimerRef.current = null;
+        if (!shouldListenRef.current || !enabledRef.current) return;
+        try {
+          recognition.start();
+        } catch (error) {
+          if (error?.name !== 'InvalidStateError') {
+            shouldListenRef.current = false;
+            setRecognitionError(error?.name || 'unknown');
+          }
+        }
+      }, 300);
+    };
+
+    recognition.onerror = (event) => {
+      if (event.error !== 'no-speech' && event.error !== 'aborted') {
+        setRecognitionError(event.error);
+      }
+      if (['not-allowed', 'service-not-allowed', 'audio-capture', 'network'].includes(event.error)) {
+        shouldListenRef.current = false;
+        setIsListening(false);
+      }
+    };
+
+    recognition.onresult = (event) => {
+      const lastIndex = event.results.length - 1;
+      const transcript = event.results[lastIndex]?.[0]?.transcript?.trim().toLowerCase() || '';
+      if (!transcript) return;
+      setLastCommand(transcript);
+
+      const has = (...phrases) => phrases.some((phrase) => transcript.includes(phrase));
+      const callbacks = callbacksRef.current;
+
+      // Do not let EchoSight's own spoken narration trigger a second command.
+      const speechIsPlaying = typeof window !== 'undefined' &&
+        (window.speechSynthesis?.speaking || window._echosight_tts_active);
+      if (speechIsPlaying && !has('stop talking', 'quiet', 'pause speech', 'stop speaking')) return;
+
+      if (has('stop camera', 'stop the camera', 'close camera', 'close the camera', 'turn off camera', 'turn the camera off', 'switch off camera', 'कैमरा बंद', 'ক্যামেরা বন্ধ')) {
+        callbacks.onStopCamera?.();
+        return;
+      }
+
+      if (has('start camera', 'start the camera', 'open camera', 'open the camera', 'turn on camera', 'turn the camera on', 'enable camera', 'camera on', 'कैमरा चालू', 'ক্যামেরা চালু')) {
+        if (callbacks.onStartCamera) callbacks.onStartCamera();
+        else callbacks.onOpenApp?.({ startCamera: true });
+        return;
+      }
+
+      if (
+        callbacks.onOpenApp &&
+        has('open echosight', 'open echo sight', 'start echosight', 'start echo sight', 'open app', 'start app', 'begin app')
+      ) {
+        callbacks.onOpenApp({ startCamera: false });
+        return;
+      }
+
+      if (has('voice off', 'mute voice', 'turn off speech', 'disable voice output', 'voice output off')) {
+        callbacks.onVoiceOutputChange?.(false);
+        return;
+      }
+
+      if (has('voice on', 'turn on voice', 'enable voice', 'enable voice output', 'voice output on')) {
+        callbacks.onVoiceOutputChange?.(true);
+        return;
+      }
+
+      if (has('voice status', 'voice help', 'what can i say', 'help')) {
+        callbacks.onHelp?.();
+        return;
+      }
+
+      if (has('currency', 'money', 'rupee', 'पैसा', 'টাকা')) {
+        callbacks.onModeChange?.('currency');
+        return;
+      }
+
+      if (has('medicine', 'pill', 'tablet', 'दवा', 'ঔষধ')) {
+        callbacks.onModeChange?.('medicine');
+        return;
+      }
+
+      if (has('food', 'snack', 'खाना', 'খাবার')) {
+        callbacks.onModeChange?.('food');
+        return;
+      }
+
+      if (has('text', 'read', 'sign', 'पढ़ो', 'পড়ো')) {
+        callbacks.onModeChange?.('text');
+        return;
+      }
+
+      if (has('general', 'surroundings', 'scene', 'describe')) {
+        callbacks.onModeChange?.('general');
+        return;
+      }
+
+      if (has('capture', 'take photo', 'take a photo', 'click', 'scan', 'photo', 'picture', 'खींचो', 'फोटो', 'ছবি')) {
+        callbacks.onCapture?.();
+        return;
+      }
+
+      if (has('stop talking', 'quiet', 'pause speech', 'stop speaking', 'रुको', 'থামো')) {
+        callbacks.onStopTalking?.();
+        return;
+      }
+
+      if (has('repeat', 'again', 'फिर से', 'আবার')) {
+        callbacks.onRepeat?.();
+        return;
+      }
+
+      if (transcript === 'stop') {
+        callbacks.onStop?.();
+        callbacks.onStopCamera?.();
+      }
+    };
+
+    recognitionRef.current = recognition;
+    setSupported(true);
+    setSupportChecked(true);
 
     return () => {
       shouldListenRef.current = false;
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.abort();
-        } catch (e) {}
+      if (restartTimerRef.current) {
+        window.clearTimeout(restartTimerRef.current);
+        restartTimerRef.current = null;
       }
+      try {
+        recognition.abort();
+      } catch {
+        // Ignore cleanup errors.
+      }
+      if (recognitionRef.current === recognition) recognitionRef.current = null;
     };
   }, [language]);
 
-  const startListening = useCallback(() => {
-    if (recognitionRef.current && supported) {
-      try {
-        shouldListenRef.current = true;
-        recognitionRef.current.start();
-        setIsListening(true);
-      } catch (e) {
-        // Recognition might already be running
-      }
-    }
-  }, [supported]);
-
-  const stopListening = useCallback(() => {
-    shouldListenRef.current = false;
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-        setIsListening(false);
-      } catch (e) {}
-    }
-  }, []);
-
-  const toggleListening = useCallback(() => {
-    if (isListening) {
-      stopListening();
-    } else {
-      startListening();
-    }
-  }, [isListening, startListening, stopListening]);
+  useEffect(() => {
+    if (!supportChecked || !supported) return;
+    if (enabled && !manuallyStoppedRef.current) startListening();
+    else if (!enabled) stopListening();
+  }, [enabled, language, supportChecked, supported, startListening, stopListening]);
 
   return {
     isListening,
     supported,
+    supportChecked,
     lastCommand,
     recognitionError,
     startListening,

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Camera,
@@ -32,7 +32,7 @@ export default function CameraView({
   lastCapturedImage,
   onModeChange
 }) {
-  const { apiKey, language } = useSettings();
+  const { apiKey, language, voiceEnabled, setVoiceEnabled } = useSettings();
   const fileInputRef = useRef(null);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [capturedPreview, setCapturedPreview] = useState(null);
@@ -51,74 +51,159 @@ export default function CameraView({
   const isAnalyzing = Boolean(externalIsAnalyzing);
   const modeTitle = MODE_LABELS[mode] || 'Scene Description';
 
-  const announce = (message) => {
+  const announce = useCallback((message, { speak = true } = {}) => {
     setLiveAnnouncement(message);
+    if (speak) onSpeakAnnouncement?.(message);
+  }, [onSpeakAnnouncement]);
+
+  const handleStartCamera = async () => {
+    if (isActive) {
+      announce('The camera is already on.');
+      return true;
+    }
+
+    announce('Requesting camera access.');
+    const stream = await startCamera();
+    if (stream) {
+      announce('Camera is ready.');
+      return true;
+    }
+
+    announce('Camera did not start. Please allow camera access in your browser, then say start camera again.');
+    return false;
+  };
+
+  const handleStopCamera = () => {
+    stopCamera();
+    announce(isActive ? 'Camera stopped and closed.' : 'The camera is already off.');
   };
 
   const handleToggleCamera = async () => {
-    if (isActive) {
-      stopCamera();
-      announce('Camera stopped.');
-    } else {
-      announce('Starting camera...');
-      const stream = await startCamera();
-      if (stream) {
-        announce('Camera activated.');
-      } else {
-        announce('Failed to start camera.');
-      }
+    if (isActive) handleStopCamera();
+    else await handleStartCamera();
+  };
+
+  const waitForVideoFrame = async () => {
+    const deadline = Date.now() + 10000;
+    while (Date.now() < deadline) {
+      const video = videoRef.current;
+      if (video && video.readyState >= 2 && video.videoWidth > 0) return;
+      await new Promise((resolve) => window.setTimeout(resolve, 100));
     }
+    throw new Error('The camera did not provide a video frame in time.');
   };
 
   const handleSwitchCamera = async () => {
-    announce('Switching camera...');
-    await switchCamera();
-    announce('Camera switched.');
+    announce('Switching camera.');
+    const stream = await switchCamera();
+    announce(stream ? 'Camera switched.' : 'Could not switch camera.');
   };
 
-  const handleCapture = () => {
-    if (!isActive) {
-      announce('Please start the camera before capturing an image.');
+  const handleCapture = async () => {
+    if (isAnalyzing) {
+      announce('An image is already being analyzed. Please wait.');
       return;
     }
 
     try {
-      announce('Capturing image...');
+      if (!isActive) {
+        const started = await handleStartCamera();
+        if (!started) return;
+      }
+
+      announce('Preparing the camera image.');
+      await waitForVideoFrame();
+      announce('Capturing now.');
+      await new Promise((resolve) => window.setTimeout(resolve, 700));
       const dataUrl = captureImage();
       setCapturedPreview(dataUrl);
-      announce('Image captured. Analyzing scene now...');
-      if (onImageCaptured) {
-        onImageCaptured(dataUrl);
-      }
+      announce('Image captured. Analysis is starting.');
+      if (onImageCaptured) onImageCaptured(dataUrl);
     } catch (err) {
       console.error('Capture error:', err);
-      announce('Failed to capture image. Please try again.');
+      announce('I could not capture the image. Please try again.');
     }
   };
 
-  // Voice Command Listener for hands-free control (say "Capture", "Currency", etc.)
   const {
     isListening,
     supported: voiceSupported,
+    supportChecked: voiceSupportChecked,
     lastCommand,
+    recognitionError,
     toggleListening
   } = useVoiceCommands({
-    onCapture: () => {
-      announce('Voice command recognized: Capture!');
-      if (isActive && !isAnalyzing) {
-        handleCapture();
-      } else if (!isActive) {
-        handleToggleCamera().then(() => {
-          setTimeout(() => handleCapture(), 1000);
-        });
+    onCapture: handleCapture,
+    onStartCamera: handleStartCamera,
+    onStopCamera: handleStopCamera,
+    onStop: () => onStopSpeech?.(),
+    onStopTalking: () => onStopSpeech?.(),
+    onRepeat: onRepeatSpeech,
+    onVoiceOutputChange: (enabled) => {
+      if (enabled) {
+        announce('Voice output is on.', { speak: false });
+        setVoiceEnabled(true);
+      } else {
+        announce('Voice output is off.', { speak: false });
+        onSpeakAnnouncement?.('Voice output is turning off.');
+        setVoiceEnabled(false);
       }
     },
+    onHelp: () => announce('Say start camera to turn on the camera, capture to take a picture, or stop camera to close it. Say currency, medicine, food, or text to change readers. Say voice off or voice on to control spoken output. Say help to hear this again.'),
     onModeChange: (newMode) => {
-      announce(`Voice command recognized: switching to ${newMode} mode.`);
-      if (onModeChange) onModeChange(newMode);
+      onModeChange?.(newMode);
+      announce((MODE_LABELS[newMode] || 'Reader mode') + ' is ready.');
     },
     language
   });
+
+  const autoCameraStartedRef = useRef(false);
+  useEffect(() => {
+    if (!autoStartCamera || autoCameraStartedRef.current) return;
+    autoCameraStartedRef.current = true;
+    (async () => {
+      await handleStartCamera();
+      onAutoStartHandled?.();
+    })();
+  }, [autoStartCamera, handleStartCamera, onAutoStartHandled]);
+
+  const previousVoiceOutputRef = useRef(voiceEnabled);
+  useEffect(() => {
+    if (previousVoiceOutputRef.current === voiceEnabled) return;
+    previousVoiceOutputRef.current = voiceEnabled;
+    if (voiceEnabled) onSpeakAnnouncement?.('Voice output is on.');
+  }, [voiceEnabled, onSpeakAnnouncement]);
+
+  const voiceReadyAnnouncedRef = useRef(false);
+  useEffect(() => {
+    if (isListening && !voiceReadyAnnouncedRef.current) {
+      voiceReadyAnnouncedRef.current = true;
+      announce('Voice controls are ready. Say help for commands.');
+    }
+  }, [isListening, announce]);
+
+  useEffect(() => {
+    if (!voiceSupportChecked || voiceSupported || voiceReadyAnnouncedRef.current) return;
+    voiceReadyAnnouncedRef.current = true;
+    announce('Voice commands are not supported by this browser. Use your screen reader and keyboard controls.');
+  }, [voiceSupportChecked, voiceSupported, announce]);
+
+  useEffect(() => {
+    if (!recognitionError) return;
+    if (recognitionError === 'not-allowed' || recognitionError === 'service-not-allowed') {
+      announce('Microphone access is blocked. Please allow microphone access for EchoSight in your browser, then reopen the workspace.');
+    } else if (recognitionError === 'audio-capture') {
+      announce('The microphone is not available. Check that another app is not using it.');
+    } else if (recognitionError === 'network') {
+      announce('Voice recognition needs an internet connection. Please reconnect and turn voice commands back on.');
+    }
+  }, [recognitionError, announce]);
+
+  const handleVoiceButton = () => {
+    const starting = !isListening;
+    toggleListening();
+    announce(starting ? 'Voice commands are starting.' : 'Voice commands are off.', { speak: starting });
+  };
 
   const handleUploadClick = () => {
     if (fileInputRef.current) {
@@ -182,25 +267,26 @@ export default function CameraView({
           {voiceSupported && (
             <button
               type="button"
-              onClick={toggleListening}
+              onClick={handleVoiceButton}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all focus-visible:outline-2 focus-visible:outline-cyan-400 ${
                 isListening
                   ? 'bg-cyan-400/20 text-cyan-300 border-cyan-400/50 shadow-sm shadow-cyan-400/20'
                   : 'bg-white/5 text-gray-400 border-white/10 hover:text-white'
               }`}
-              aria-label={isListening ? 'Voice command listening active. Click to disable.' : 'Turn on hands-free voice commands'}
-              title={isListening ? 'Listening for "Capture", "Currency", "Medicine", etc.' : 'Enable Voice Commands'}
+              aria-label={isListening ? 'Voice commands are listening. Activate to turn them off.' : 'Turn on hands-free voice commands'}
+              aria-pressed={isListening}
+              title={isListening ? 'Say start camera, capture, stop camera, or voice status.' : 'Turn on voice commands'}
             >
               {isListening ? (
                 <>
                   <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
                   <Mic className="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
-                  <span>Listening: Say "Capture"</span>
+                  <span>Voice ready</span>
                 </>
               ) : (
                 <>
                   <MicOff className="w-3.5 h-3.5 text-gray-400" aria-hidden="true" />
-                  <span>Voice Off</span>
+                  <span>Voice off</span>
                 </>
               )}
             </button>
@@ -219,6 +305,21 @@ export default function CameraView({
           </div>
         </div>
       </div>
+
+      {voiceSupportChecked && !voiceSupported && (
+        <div role="status" className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+          Voice commands are unavailable in this browser. Use a screen reader and keyboard controls.
+        </div>
+      )}
+      {recognitionError && ['not-allowed', 'service-not-allowed', 'audio-capture', 'network'].includes(recognitionError) && (
+        <div role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+          {recognitionError === 'not-allowed' || recognitionError === 'service-not-allowed'
+            ? 'Microphone access is blocked. Allow microphone access for EchoSight, then reopen voice commands.'
+            : recognitionError === 'audio-capture'
+              ? 'The microphone is unavailable. Check whether another app is using it.'
+              : 'Voice recognition needs an internet connection.'}
+        </div>
+      )}
 
       {/* Voice Recognized Toast */}
       {isListening && lastCommand && (

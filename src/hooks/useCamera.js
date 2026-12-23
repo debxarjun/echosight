@@ -107,8 +107,9 @@ export function useCamera(initialFacingMode = 'environment') {
 
   const captureImage = useCallback(() => {
     const video = videoRef.current;
-    if (!video || !isActive) {
-      throw new Error('Camera is not active or video element is not ready.');
+    const liveVideoTrack = video?.srcObject?.getVideoTracks?.().some((track) => track.readyState === 'live');
+    if (!video || !liveVideoTrack || video.readyState < 2 || video.videoWidth < 1) {
+      throw new Error('Camera is not active or a video frame is not ready yet.');
     }
 
     let canvas = canvasRef.current;
@@ -145,7 +146,7 @@ export function useCamera(initialFacingMode = 'environment') {
     ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
     const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
     return dataUrl;
-  }, [isActive]);
+  }, []);
 
   // Clean up on unmount
   useEffect(() => {
