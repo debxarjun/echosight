@@ -39,7 +39,7 @@ export default function Dashboard() {
   const [lastImage, setLastImage] = useState(null);
 
   const { autoSpeak } = useSettings();
-  const { isAnalyzing, result, error, analyzeImage, clearResult } = useAI();
+  const { isAnalyzing, analysisStatus, result, error, analyzeImage, clearResult } = useAI();
   const { isSpeaking, isPaused, speak, pause, resume, stop, repeat } = useSpeech();
   const { addScan } = useScanHistory();
 
@@ -149,6 +149,7 @@ export default function Dashboard() {
               mode={currentMode}
               onImageCaptured={handleImageCaptured}
               isAnalyzing={isAnalyzing}
+              analysisStatus={analysisStatus}
               lastCapturedImage={lastImage}
               onModeChange={handleModeChange}
             />
@@ -162,6 +163,7 @@ export default function Dashboard() {
             <DescriptionPanel
               result={result}
               isAnalyzing={isAnalyzing}
+              analysisStatus={analysisStatus}
               error={error}
               onSpeak={(text) => speak(text)}
               onRepeat={repeat}

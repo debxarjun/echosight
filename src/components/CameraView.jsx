@@ -9,7 +9,6 @@ import {
   AlertTriangle,
   Loader2,
   Sparkles,
-  Key,
   Mic,
   MicOff
 } from 'lucide-react';
@@ -29,6 +28,7 @@ export default function CameraView({
   mode = 'general',
   onImageCaptured,
   isAnalyzing: externalIsAnalyzing,
+  analysisStatus = '',
   lastCapturedImage,
   onModeChange
 }) {
@@ -232,23 +232,23 @@ export default function CameraView({
         </div>
       )}
 
-      {/* API Key Missing Warning Banner */}
+      {/* Keyless browser analysis is available; Gemini remains optional. */}
       {!hasApiKey && (
         <div
-          role="alert"
-          className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 backdrop-blur-md"
+          role="status"
+          className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 text-cyan-100 backdrop-blur-md"
         >
           <div className="flex items-center gap-3">
-            <Key className="w-5 h-5 text-amber-400 flex-shrink-0" aria-hidden="true" />
+            <Sparkles className="w-5 h-5 text-cyan-300 flex-shrink-0" aria-hidden="true" />
             <p className="text-sm">
-              Please add your <strong>Gemini API key</strong> in Settings to enable AI visual analysis.
+              <strong>Analysis works without a key.</strong> Browser AI detects common objects and reads visible text on this device.
             </p>
           </div>
           <Link
             to="/app/settings"
-            className="flex-shrink-0 px-4 py-2 text-xs font-bold bg-amber-400 text-midnight-950 rounded-xl hover:bg-amber-300 transition-colors focus-visible:outline-2 focus-visible:outline-white"
+            className="flex-shrink-0 px-4 py-2 text-xs font-bold bg-cyan-300 text-midnight-950 rounded-xl hover:bg-cyan-200 transition-colors focus-visible:outline-2 focus-visible:outline-white"
           >
-            Go to Settings
+            Optional Gemini
           </Link>
         </div>
       )}
@@ -288,7 +288,7 @@ export default function CameraView({
           <div className="absolute inset-0 z-30 bg-midnight-950/60 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-12 h-12 text-cyan-400 animate-spin" aria-hidden="true" />
             <p className="text-base font-semibold text-cyan-300 animate-pulse">
-              Analyzing image with Gemini AI...
+              {analysisStatus || 'Analyzing image…'}
             </p>
           </div>
         )}

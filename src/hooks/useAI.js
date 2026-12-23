@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { useSettings } from '../contexts/SettingsContext';
 import { getPrompt } from '../utils/prompts';
+import { analyzeLocally } from '../utils/localVision';
 
 /**
  * Custom hook for Google Gemini AI image analysis.
@@ -11,21 +12,17 @@ export function useAI() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  const [analysisStatus, setAnalysisStatus] = useState('');
 
   const clearResult = useCallback(() => {
     setResult(null);
     setError(null);
+    setAnalysisStatus('');
   }, []);
 
   const analyzeImage = useCallback(
     async (base64Data, mode = 'general') => {
       clearResult();
-
-      if (!apiKey || apiKey.trim() === '') {
-        const keyErr = 'Gemini API key is missing. Please set your API key in Settings.';
-        setError(keyErr);
-        throw new Error(keyErr);
-      }
 
       if (!base64Data) {
         const imgErr = 'No image data provided for analysis.';
@@ -33,8 +30,32 @@ export function useAI() {
         throw new Error(imgErr);
       }
 
+      if (!apiKey || apiKey.trim() === '') {
+        setIsAnalyzing(true);
+        setError(null);
+        setAnalysisStatus('Preparing on-device AI…');
+        try {
+          const localResult = await analyzeLocally(
+            base64Data,
+            mode,
+            language,
+            (message) => setAnalysisStatus(message)
+          );
+          setResult(localResult);
+          return localResult;
+        } catch (err) {
+          const message = err.message || 'Browser-based image analysis could not start. Check your connection and try again.';
+          setError(message);
+          throw new Error(message);
+        } finally {
+          setIsAnalyzing(false);
+          setAnalysisStatus('');
+        }
+      }
+
       setIsAnalyzing(true);
       setError(null);
+      setAnalysisStatus('Analyzing with Gemini…');
 
       try {
         // Strip out data URL prefix if present (e.g. data:image/jpeg;base64, or any mime type)
@@ -115,6 +136,7 @@ export function useAI() {
 
         setResult(responseText);
         setIsAnalyzing(false);
+        setAnalysisStatus('');
         return responseText;
       } catch (err) {
         let displayError = 'Image analysis failed. Please try again.';
@@ -133,6 +155,7 @@ export function useAI() {
 
         setError(displayError);
         setIsAnalyzing(false);
+        setAnalysisStatus('');
         throw new Error(displayError);
       }
     },
@@ -141,6 +164,7 @@ export function useAI() {
 
   return {
     isAnalyzing,
+    analysisStatus,
     result,
     error,
     analyzeImage,

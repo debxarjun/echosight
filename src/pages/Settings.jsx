@@ -114,17 +114,17 @@ export default function Settings() {
               </div>
               <div>
                 <h2 id="api-heading" className="text-lg font-bold text-white">
-                  Google Gemini API Key
+                  Optional Google Gemini API Key
                 </h2>
                 <p className="text-xs sm:text-sm text-gray-400">
-                  Required for real-time visual scene perception and text OCR
+                  Optional cloud enhancement for more detailed descriptions
                 </p>
               </div>
             </div>
           </div>
 
           <p className="text-sm text-gray-300 leading-relaxed">
-            EchoSight keeps your key in this browser and sends it directly to Google Gemini when you request an image analysis. It is not stored on an EchoSight server.
+            Without a key, object detection and text reading run in this browser; first use downloads the model files, while your images stay on this device. With a key, images are sent directly to Google Gemini for richer descriptions. The key stays in this browser and is not stored on an EchoSight server.
           </p>
 
           <div className="space-y-2">
@@ -132,7 +132,7 @@ export default function Settings() {
               htmlFor="gemini-api-key"
               className="text-xs font-bold uppercase tracking-wider text-gray-300 block"
             >
-              Enter API Key
+              Gemini API Key (Optional)
             </label>
             <div className="relative flex items-center">
               <input

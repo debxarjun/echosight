@@ -331,3 +331,8 @@ html.light [data-theme-surface="dark"] [class~="text-amber-200"],
 html.light [data-theme-surface="dark"] [class~="text-amber-300"] { color: #fde68a; }
 html.light [data-theme-surface="dark"] [class~="text-emerald-300"] { color: #6ee7b7; }
 html.light [data-theme-surface="dark"] [class~="border-white/20"] { border-color: rgba(255, 255, 255, 0.2); }
+
+
+
+html.light [class~="text-cyan-100"] { color: #155e75; }
+html.light [data-theme-surface="dark"] [class~="text-cyan-100"] { color: #cffafe; }

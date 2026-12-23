@@ -17,6 +17,7 @@ import {
 export default function DescriptionPanel({
   result,
   isAnalyzing,
+  analysisStatus = '',
   error,
   onSpeak,
   onRepeat,
@@ -97,10 +98,10 @@ export default function DescriptionPanel({
 
             <div className="space-y-1">
               <p className="text-base font-semibold text-white">
-                Analyzing image...
+                {analysisStatus || 'Analyzing image…'}
               </p>
               <p className="text-xs text-gray-400">
-                EchoSight is processing visual cues and preparing voice output.
+                {analysisStatus || 'Preparing your visual description.'}
               </p>
             </div>
 
