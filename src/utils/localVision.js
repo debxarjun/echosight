@@ -60,10 +60,13 @@ async function getDetector(onProgress) {
   }
 
   await window.tf.ready();
-  detectorPromise ??= window.cocoSsd.load({ base: 'lite_mobilenet_v2' }).catch(() => {
-    detectorPromise = null;
-    throw new Error('The on-device object detector could not load. Check your connection and try again.');
-  });
+  if (!detectorPromise) {
+    report(onProgress, 'Downloading the on-device object model. The first setup may take a little longer…');
+    detectorPromise = window.cocoSsd.load({ base: 'lite_mobilenet_v2' }).catch(() => {
+      detectorPromise = null;
+      throw new Error('The on-device object detector could not load. Check your connection and try again.');
+    });
+  }
   return detectorPromise;
 }
 
@@ -194,25 +197,33 @@ function formatLocalResult({ mode, objects, text, language }) {
     const amount = prefixed || (commonDenominations ? [...new Set(commonDenominations)].join(', ') : '');
     return amount
       ? copy.currency + ' ' + amount + '. ' + copy.currencyNote
-      : copy.fallback + '\n\n' + objectSummary;
+      : copy.fallback;
   }
 
   if (mode === 'medicine' || mode === 'food') {
     const label = mode === 'medicine' ? copy.medicine : copy.food;
     const note = mode === 'medicine' ? copy.medicineNote : copy.foodNote;
     return excerpt
-      ? objectSummary + '\n\n' + label + ' ' + excerpt + '\n\n' + note
-      : objectSummary + '\n\n' + copy.noText;
+      ? label + ' ' + excerpt + '\n\n' + note
+      : copy.noText;
   }
 
   return objectText ? objectSummary + '\n\n' + copy.uncertain : copy.noObjects;
+}
+
+export async function prepareLocalVision(mode = 'general', language = 'en', onProgress = () => {}) {
+  if (mode === 'general') {
+    await getDetector(onProgress);
+  } else if (['currency', 'medicine', 'food', 'text'].includes(mode)) {
+    await getOcrWorker(language, onProgress);
+  }
 }
 
 export async function analyzeLocally(dataUrl, mode = 'general', language = 'en', onProgress = () => {}) {
   if (!dataUrl) throw new Error('No image was provided for local analysis.');
   const image = await loadImage(dataUrl);
   let objects = [];
-  if (mode !== 'text') {
+  if (mode === 'general') {
     report(onProgress, 'Running the on-device visual model…');
     const detector = await getDetector(onProgress);
     const detections = await detector.detect(image, 12, 0.35);

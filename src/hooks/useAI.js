@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { useSettings } from '../contexts/SettingsContext';
 import { getPrompt } from '../utils/prompts';
-import { analyzeLocally } from '../utils/localVision';
+import { analyzeLocally, prepareLocalVision } from '../utils/localVision';
 
 /**
  * Custom hook for Google Gemini AI image analysis.
@@ -13,6 +13,11 @@ export function useAI() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [analysisStatus, setAnalysisStatus] = useState('');
+
+  const prepareLocalModel = useCallback((mode = 'general', onProgress = () => {}) => {
+    if (apiKey && apiKey.trim()) return Promise.resolve();
+    return prepareLocalVision(mode, language, onProgress);
+  }, [apiKey, language]);
 
   const clearResult = useCallback(() => {
     setResult(null);
@@ -168,7 +173,8 @@ export function useAI() {
     result,
     error,
     analyzeImage,
-    clearResult
+    clearResult,
+    prepareLocalModel
   };
 }
 

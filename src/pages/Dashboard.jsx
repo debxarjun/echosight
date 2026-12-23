@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Menu,
@@ -40,6 +40,7 @@ export default function Dashboard() {
   const [currentMode, setCurrentMode] = useState('general');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [lastImage, setLastImage] = useState(null);
+  const [localPreparationStatus, setLocalPreparationStatus] = useState('');
 
   const handleAutoStartHandled = useCallback(() => {
     if (location.state?.startCamera) {
@@ -47,10 +48,36 @@ export default function Dashboard() {
     }
   }, [location.pathname, location.state, navigate]);
 
-  const { autoSpeak } = useSettings();
-  const { isAnalyzing, analysisStatus, result, error, analyzeImage, clearResult } = useAI();
+  const { autoSpeak, apiKey } = useSettings();
+  const { isAnalyzing, analysisStatus, result, error, analyzeImage, clearResult, prepareLocalModel } = useAI();
   const { isSpeaking, isPaused, speak, speakAnnouncement, pause, resume, stop, repeat } = useSpeech();
   const { addScan } = useScanHistory();
+
+  useEffect(() => {
+    if (apiKey && apiKey.trim()) {
+      setLocalPreparationStatus('');
+      return undefined;
+    }
+
+    let active = true;
+    setLocalPreparationStatus('Preparing on-device AI in the background…');
+    prepareLocalModel(currentMode, (message) => {
+      if (active) setLocalPreparationStatus(message);
+    })
+      .then(() => {
+        if (active) setLocalPreparationStatus('');
+      })
+      .catch((prepareError) => {
+        if (active) {
+          setLocalPreparationStatus('On-device AI will retry when you scan.');
+          console.warn('Background on-device AI preparation failed:', prepareError);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [apiKey, currentMode, prepareLocalModel]);
 
   const handleModeChange = useCallback(
     (newMode) => {
@@ -64,6 +91,7 @@ export default function Dashboard() {
   const handleImageCaptured = useCallback(
     async (base64Data) => {
       setLastImage(base64Data);
+      setLocalPreparationStatus('');
       try {
         const textResult = await analyzeImage(base64Data, currentMode);
         if (textResult) {
@@ -156,6 +184,7 @@ export default function Dashboard() {
           >
             <CameraView
               mode={currentMode}
+              localPreparationStatus={localPreparationStatus}
               onImageCaptured={handleImageCaptured}
               isAnalyzing={isAnalyzing}
               analysisStatus={analysisStatus}

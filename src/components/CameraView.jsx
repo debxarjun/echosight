@@ -32,6 +32,7 @@ export default function CameraView({
   lastCapturedImage,
   onModeChange,
   autoStartCamera = false,
+  localPreparationStatus = '',
   onAutoStartHandled,
   onSpeakAnnouncement,
   onStopSpeech,
@@ -41,6 +42,7 @@ export default function CameraView({
   const fileInputRef = useRef(null);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [capturedPreview, setCapturedPreview] = useState(null);
+  const lastAnnouncedAnalysisStatusRef = useRef('');
 
   const {
     isActive,
@@ -60,6 +62,16 @@ export default function CameraView({
     setLiveAnnouncement(message);
     if (speak) onSpeakAnnouncement?.(message);
   }, [onSpeakAnnouncement]);
+
+  useEffect(() => {
+    if (!isAnalyzing) {
+      lastAnnouncedAnalysisStatusRef.current = '';
+      return;
+    }
+    if (!analysisStatus || lastAnnouncedAnalysisStatusRef.current === analysisStatus) return;
+    lastAnnouncedAnalysisStatusRef.current = analysisStatus;
+    announce(analysisStatus);
+  }, [analysisStatus, announce, isAnalyzing]);
 
   const handleStartCamera = async () => {
     if (isActive) {
@@ -251,6 +263,18 @@ export default function CameraView({
         {liveAnnouncement}
       </div>
 
+      {!isAnalyzing && localPreparationStatus && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="flex items-center gap-3 rounded-xl border border-cyan-400/20 bg-cyan-500/10 px-4 py-3 text-sm text-cyan-100"
+        >
+          <Sparkles className="h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />
+          <span>{localPreparationStatus}</span>
+        </div>
+      )}
+
       {/* Mode and API Key Notification Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-2xl px-5 py-3.5 backdrop-blur-md">
         <div className="flex items-center gap-3">
@@ -393,7 +417,7 @@ export default function CameraView({
         {isAnalyzing && (
           <div className="absolute inset-0 z-30 bg-midnight-950/60 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-12 h-12 text-cyan-400 animate-spin" aria-hidden="true" />
-            <p className="text-base font-semibold text-cyan-300 animate-pulse">
+            <p className="text-base font-semibold text-cyan-300 animate-pulse" role="status" aria-live="polite" aria-atomic="true">
               {analysisStatus || 'Analyzing image…'}
             </p>
           </div>
