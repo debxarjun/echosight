@@ -61,7 +61,7 @@ export default function DescriptionPanel({
             <Volume2 className="w-4 h-4" aria-hidden="true" />
           </div>
           <h2 className="text-lg font-bold text-white tracking-wide">
-            Audio Description
+            Description & audio
           </h2>
         </div>
 
@@ -239,10 +239,10 @@ export default function DescriptionPanel({
 
             <div className="space-y-1.5 max-w-xs">
               <p className="text-base font-semibold text-gray-200">
-                Ready for Analysis
+                Your description will appear here
               </p>
               <p className="text-sm text-gray-400 leading-relaxed">
-                Capture an image or upload a picture to see its spoken description here.
+                Choose a mode, then capture or upload a photo. Your description will appear here for reading or playback.
               </p>
             </div>
           </div>

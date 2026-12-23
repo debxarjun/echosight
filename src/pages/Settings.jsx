@@ -124,7 +124,7 @@ export default function Settings() {
           </div>
 
           <p className="text-sm text-gray-300 leading-relaxed">
-            EchoSight uses Google Gemini multimodal models to identify objects, read currency, labels, and text. Your key is stored securely in your browser's local storage and is never transmitted to any third-party servers.
+            EchoSight keeps your key in this browser and sends it directly to Google Gemini when you request an image analysis. It is not stored on an EchoSight server.
           </p>
 
           <div className="space-y-2">

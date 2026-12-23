@@ -120,9 +120,22 @@ export default function Dashboard() {
           </Link>
         </header>
 
+        {/* Desktop workspace orientation */}
+        <header className="hidden md:flex items-center justify-between gap-6 px-5 lg:px-8 py-4 border-b border-white/10 bg-midnight-950/70">
+          <div className="min-w-0">
+            <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-cyan-300">Workspace</p>
+            <h1 className="mt-1 text-lg font-bold text-white">{MODE_LABELS[currentMode]}</h1>
+            <p className="text-xs text-gray-400">Capture a scene or upload a photo to get started.</p>
+          </div>
+          <span className="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/10 bg-white/5 text-xs text-gray-300">
+            <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
+            No EchoSight account needed
+          </span>
+        </header>
+
         {/* 2-Column Responsive Body */}
         <main
-          className="flex-1 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden p-3 sm:p-5 gap-4"
+          className="flex-1 min-w-0 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden p-4 sm:p-5 lg:p-6 gap-4"
           id="main-dashboard-content"
           role="main"
           aria-label="Camera and analysis workspace"
@@ -130,7 +143,7 @@ export default function Dashboard() {
           {/* Left/Center Column: Camera and Capture Interface */}
           <section
             aria-label="Camera and controls"
-            className="flex-1 flex flex-col min-h-[380px] lg:h-full lg:overflow-y-auto"
+            className="flex-1 min-w-0 flex flex-col min-h-[380px] lg:h-full lg:overflow-y-auto"
           >
             <CameraView
               mode={currentMode}

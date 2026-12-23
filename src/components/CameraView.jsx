@@ -293,64 +293,61 @@ export default function CameraView({
           </div>
         )}
 
-        {/* Camera Inactive Fallback View */}
+        {/* Camera inactive state: one clear choice, with image upload as an alternative */}
         {!isActive && (
-          <div className="relative z-10 p-6 flex flex-col items-center justify-center text-center max-w-md space-y-6">
-            {/* If user previously captured/uploaded an image and camera is off, show snapshot preview */}
+          <div className="relative z-10 w-full max-w-lg p-6 sm:p-8 flex flex-col items-center text-center gap-5">
             {(capturedPreview || lastCapturedImage) ? (
-              <div className="relative w-full max-h-56 rounded-2xl overflow-hidden border border-white/20 mb-2">
+              <div className="relative w-full aspect-video max-h-64 rounded-2xl overflow-hidden border border-white/15 bg-white/5">
                 <img
                   src={capturedPreview || lastCapturedImage}
-                  alt="Last captured image"
+                  alt="Most recent image selected for description"
                   className="w-full h-full object-cover"
                 />
-                <span className="absolute bottom-2 left-2 px-2.5 py-1 bg-black/70 backdrop-blur-md rounded-lg text-xs text-cyan-300 font-medium">
-                  Last Captured
+                <span className="absolute bottom-3 left-3 px-2.5 py-1 bg-black/75 backdrop-blur-md rounded-lg text-xs text-cyan-200 font-medium">
+                  Recent image
                 </span>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={handleToggleCamera}
-                className="group w-28 h-28 rounded-3xl bg-gradient-to-tr from-cyan-400/20 to-violet-500/20 border-2 border-cyan-400/40 hover:border-cyan-400 flex flex-col items-center justify-center gap-2 text-cyan-300 hover:text-white transition-all transform hover:scale-105 active:scale-95 shadow-xl shadow-cyan-400/10 focus-visible:outline-2 focus-visible:outline-cyan-400"
-                aria-label="Activate camera"
-              >
-                <Camera className="w-12 h-12 stroke-[1.8] text-cyan-400 group-hover:scale-110 transition-transform" />
-                <span className="text-xs font-semibold tracking-wide">Start Camera</span>
-              </button>
+              <div className="w-16 h-16 rounded-2xl bg-cyan-400/10 border border-cyan-300/20 text-cyan-300 flex items-center justify-center">
+                <Camera className="w-8 h-8" aria-hidden="true" />
+              </div>
             )}
 
             <div className="space-y-2">
-              <h3 className="text-xl font-bold text-white">
-                Camera is Inactive
+              <p className="text-[11px] uppercase tracking-[0.18em] font-semibold text-cyan-300">
+                Your scene, your way
+              </p>
+              <h3 className="text-xl sm:text-2xl font-bold text-white">
+                {(capturedPreview || lastCapturedImage) ? 'Take another look' : 'Choose how to start'}
               </h3>
-              <p className="text-sm text-gray-400 max-w-xs mx-auto">
-                Tap to activate your camera for real-time visual assistance, or choose an image from your device.
+              <p className="text-sm leading-relaxed text-gray-400 max-w-sm mx-auto">
+                Turn on the camera for live capture, or upload a photo to hear a description.
               </p>
             </div>
 
-            {/* Inactive state quick actions */}
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={handleToggleCamera}
                 className="btn-primary min-h-[48px] px-6"
-                aria-label="Tap to activate camera"
+                aria-label="Enable camera"
               >
                 <Video className="w-5 h-5" aria-hidden="true" />
-                <span>Tap to Activate Camera</span>
+                <span>Enable camera</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleUploadClick}
                 className="btn-secondary min-h-[48px] px-5"
-                aria-label="Upload an image from device"
+                aria-label="Upload a photo"
               >
                 <Upload className="w-5 h-5" aria-hidden="true" />
-                <span>Upload Image</span>
+                <span>Upload photo</span>
               </button>
             </div>
+
+            <p className="text-xs text-gray-500">Your camera stays off until you enable it.</p>
 
             {cameraError && (
               <div
@@ -365,7 +362,8 @@ export default function CameraView({
         )}
       </div>
 
-      {/* Controls Bar */}
+      {/* Camera controls are shown only after the camera is on */}
+      {isActive && (
       <div className="glass-card p-4 flex items-center justify-around gap-2 sm:gap-6 min-h-[96px]">
         {/* Toggle Camera Button */}
         <button
@@ -411,7 +409,7 @@ export default function CameraView({
             ) : (
               <Camera className="w-8 h-8 stroke-[2.5]" aria-hidden="true" />
             )}
-            <span className="sr-only">Capture & Describe</span>
+            <span className="text-[10px] font-semibold mt-1">{isAnalyzing ? 'Working' : 'Capture'}</span>
           </button>
         </div>
 
@@ -469,18 +467,19 @@ export default function CameraView({
           <span className="text-[10px] font-medium mt-1">Upload</span>
         </button>
 
-        {/* Hidden File Input */}
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={handleFileChange}
-          className="hidden"
-          aria-hidden="true"
-          tabIndex={-1}
-        />
       </div>
+      )}
+
+      {/* Keep the picker mounted while the camera is off */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileChange}
+        className="hidden"
+        aria-hidden="true"
+        tabIndex={-1}
+      />
     </div>
   );
 }

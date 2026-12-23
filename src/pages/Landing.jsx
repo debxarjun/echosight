@@ -116,7 +116,7 @@ const Landing = () => {
         <section
           id="hero"
           aria-labelledby="hero-heading"
-          className="relative pt-12 pb-24 md:pt-20 md:pb-32 overflow-hidden"
+          className="relative pt-10 pb-14 sm:pb-20 md:pt-20 md:pb-28 overflow-hidden"
         >
           {/* Decorative Background Gradient Orbs */}
           <div
@@ -135,7 +135,7 @@ const Landing = () => {
                 {/* Accessibility Badge */}
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/20 text-cyan-300 text-xs sm:text-sm font-medium mb-6">
                   <Sparkles className="w-4 h-4 text-cyan-400" aria-hidden="true" />
-                  <span>Next-Generation Vision Assistance</span>
+                  <span>A voice-first visual assistant</span>
                 </div>
 
                 {/* Main Heading */}
@@ -148,7 +148,7 @@ const Landing = () => {
 
                 {/* Subheading */}
                 <p className="text-xl sm:text-2xl text-gray-200 font-medium mb-4 max-w-2xl leading-snug">
-                  An AI-powered vision assistant that helps you understand the world around you through clear, natural speech.
+                  An AI vision assistant that describes what you point at, then reads it aloud.
                 </p>
 
                 {/* Supporting Text */}
@@ -161,9 +161,9 @@ const Landing = () => {
                   <Link
                     to="/app"
                     className="btn-primary btn-large group"
-                    aria-label="Start Seeing with Sound - Open EchoSight Application"
+                    aria-label="Open EchoSight workspace"
                   >
-                    <span>Start Seeing with Sound</span>
+                    <span>Open EchoSight</span>
                     <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
                   </Link>
 
@@ -177,16 +177,22 @@ const Landing = () => {
                 </div>
 
                 {/* Trust Message */}
-                <div className="flex items-center gap-3 text-sm text-gray-300 bg-white/5 px-4 py-2.5 rounded-xl border border-white/10">
-                  <Shield className="w-5 h-5 text-cyan-400 flex-shrink-0" aria-hidden="true" />
-                  <span className="font-medium">Designed for accessibility. Built for independence.</span>
+                <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+                  <span className="inline-flex items-center gap-2 bg-white/5 px-3.5 py-2.5 rounded-xl border border-white/10 text-gray-200">
+                    <Shield className="w-4 h-4 text-cyan-400 flex-shrink-0" aria-hidden="true" />
+                    <span className="font-medium">Designed for accessibility</span>
+                  </span>
+                  <span className="inline-flex items-center gap-2 bg-white/5 px-3.5 py-2.5 rounded-xl border border-white/10 text-gray-200">
+                    <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" aria-hidden="true" />
+                    <span className="font-medium">No EchoSight account needed</span>
+                  </span>
                 </div>
               </div>
 
-              {/* Hero Visual: Stylized Camera/AI Illustration (CSS Only) */}
-              <div className="lg:col-span-5 flex justify-center items-center relative">
+              {/* Hero Visual: Stylized camera and example output */}
+              <div className="lg:col-span-5 flex justify-center items-center relative" aria-hidden="true">
                 {/* Concentric Radiating Sound Wave Rings */}
-                <div className="relative w-72 h-[480px] sm:w-80 sm:h-[520px] flex items-center justify-center">
+                <div className="relative w-64 h-[400px] sm:w-80 sm:h-[520px] flex items-center justify-center">
                   <div className="absolute w-[360px] h-[360px] rounded-full border border-cyan-400/20 animate-ping opacity-25 pointer-events-none" aria-hidden="true" />
                   <div className="absolute w-[440px] h-[440px] rounded-full border border-violet-400/20 pointer-events-none" aria-hidden="true" />
                   <div className="absolute w-[520px] h-[520px] rounded-full border border-cyan-400/10 pointer-events-none" aria-hidden="true" />
@@ -218,7 +224,7 @@ const Landing = () => {
                           <Eye className="w-8 h-8 text-midnight-950 stroke-[2.5]" aria-hidden="true" />
                         </div>
                         <span className="text-[11px] font-bold text-cyan-300 mt-2 tracking-wide uppercase">
-                          AI Scanning
+                          Example scan
                         </span>
                       </div>
 
@@ -230,7 +236,7 @@ const Landing = () => {
                         <div className="flex items-center gap-2 mb-1">
                           <Volume2 className="w-4 h-4 text-cyan-400 animate-pulse" aria-hidden="true" />
                           <span className="text-xs font-semibold text-cyan-300 uppercase tracking-wider">
-                            Speech Output
+                            Example Output
                           </span>
                         </div>
                         <p className="text-xs text-gray-200 italic line-clamp-2">
@@ -264,7 +270,7 @@ const Landing = () => {
         <section
           id="features"
           aria-labelledby="features-heading"
-          className="py-24 relative border-t border-white/5"
+          className="py-16 md:py-24 relative border-t border-white/5"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
@@ -300,7 +306,7 @@ const Landing = () => {
         <section
           id="how-it-works"
           aria-labelledby="how-it-works-heading"
-          className="py-24 relative border-t border-white/5 bg-midnight-950/50"
+          className="py-16 md:py-24 relative border-t border-white/5 bg-midnight-950/50"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-20">
@@ -434,7 +440,7 @@ const Landing = () => {
         {/* ========================================================= */}
         <section
           aria-labelledby="cta-heading"
-          className="py-20 relative border-t border-white/5"
+          className="py-16 md:py-20 relative border-t border-white/5"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="relative rounded-3xl overflow-hidden p-8 sm:p-12 lg:p-16 text-center bg-gradient-to-r from-midnight-950 via-slate-900 to-midnight-950 border border-cyan-400/30 shadow-2xl shadow-cyan-500/10">
