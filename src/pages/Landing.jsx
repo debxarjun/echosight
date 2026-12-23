@@ -36,15 +36,20 @@ const Landing = () => {
     isListening,
     supported: voiceSupported,
     supportChecked: voiceSupportChecked,
-    recognitionError
+    recognitionError,
+    toggleListening
   } = useVoiceCommands({
     language,
-    onOpenApp: ({ startCamera = false } = {}) => navigate('/app', { state: { startCamera } }),
+    onOpenApp: ({ startCamera = false } = {}) => {
+      setVoiceAnnouncement('Opening EchoSight.');
+      speak('Opening EchoSight.');
+      navigate('/app', { state: { startCamera } });
+    },
     onVoiceOutputChange: (enabled) => {
       if (!enabled) speak('Voice output is turning off.');
       setVoiceEnabled(enabled);
     },
-    onHelp: () => speak('Say open app to enter the camera workspace. Once there, say start camera, capture, stop camera, voice on, or voice off.')
+    onHelp: () => speak('EchoSight includes camera control, image reading, reader modes, and spoken output. The Help page lists the exact commands.')
   });
 
   useEffect(() => {
@@ -204,10 +209,24 @@ const Landing = () => {
                   <Sparkles className="w-4 h-4 text-cyan-400" aria-hidden="true" />
                   <span>A voice-first visual assistant</span>
                 </div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-xs sm:text-sm text-gray-300 mb-6" role="status" aria-live="polite">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-xs sm:text-sm text-gray-300 mb-3" role="status" aria-live="polite">
                   <span className={`w-2 h-2 rounded-full ${isListening ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} aria-hidden="true" />
                   <span>{voiceStatusText}</span>
                 </div>
+                {voiceSupportChecked && voiceSupported && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      toggleListening();
+                      setVoiceAnnouncement(isListening ? 'Voice commands are paused.' : 'Starting voice commands.');
+                    }}
+                    aria-pressed={isListening}
+                    aria-label={isListening ? 'Pause voice commands' : 'Enable voice commands'}
+                    className="mb-6 min-h-11 rounded-xl border border-cyan-300/40 bg-cyan-400/10 px-4 py-2 text-sm font-semibold text-cyan-200 hover:bg-cyan-400/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                  >
+                    {isListening ? 'Pause voice commands' : 'Enable voice commands'}
+                  </button>
+                )}
 
                 {/* Main Heading */}
                 <h1

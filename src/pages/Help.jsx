@@ -19,7 +19,7 @@ export default function Help() {
     {
       title: '1. Voice control starts automatically',
       description:
-        'When the home page or camera workspace opens, EchoSight starts listening for commands. Your browser may ask for microphone access. Some browsers use an online speech service. Say “voice status” or “help” to hear the available commands.'
+        'When the home page or camera workspace opens, EchoSight tries to start listening. Your browser may ask for microphone access. If listening does not start, activate the accessible “Enable voice commands” control. Some browsers use an online speech service. On the home page, say “open app” or “open EchoSight” to enter the workspace.'
     },
     {
       title: '2. Start the camera by voice',
@@ -39,6 +39,7 @@ export default function Help() {
   ];
 
   const keyboardShortcuts = [
+    { key: 'Voice: "Open app" / "Open EchoSight"', action: 'Enter the camera workspace from the home page' },
     { key: 'Voice: "Start camera" / "Open camera"', action: 'Start the camera hands-free' },
     { key: 'Voice: "Capture" / "Scan" / "Take a photo"', action: 'Capture an image and begin analysis' },
     { key: 'Voice: "Stop camera" / "Close camera"', action: 'Stop the camera and close its stream' },

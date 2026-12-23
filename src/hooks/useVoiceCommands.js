@@ -154,7 +154,24 @@ export function useVoiceCommands({
       // Do not let EchoSight's own spoken narration trigger a second command.
       const speechIsPlaying = typeof window !== 'undefined' &&
         (window.speechSynthesis?.speaking || window._echosight_tts_active);
-      if (speechIsPlaying && !has('stop talking', 'quiet', 'pause speech', 'stop speaking')) return;
+      const safeCameraCommand = has(
+        'start camera', 'start the camera', 'open camera', 'open the camera',
+        'turn on camera', 'turn the camera on', 'enable camera', 'camera on',
+        'stop camera', 'stop the camera', 'close camera', 'close the camera',
+        'turn off camera', 'turn the camera off'
+      );
+      const openWorkspaceCommand = has(
+        'open app', 'open the app', 'open the application', 'open up', 'open echosight', 'open echo sight',
+        'start app', 'start the app', 'launch app', 'launch echosight', 'go to app', 'go to the app',
+        'take me to the app', 'begin app', 'open workspace', 'go to workspace',
+        'open the workspace', 'open camera workspace'
+      ) || transcript === 'open';
+      if (
+        speechIsPlaying &&
+        !safeCameraCommand &&
+        !openWorkspaceCommand &&
+        !has('stop talking', 'quiet', 'pause speech', 'stop speaking')
+      ) return;
 
       if (has('stop camera', 'stop the camera', 'close camera', 'close the camera', 'turn off camera', 'turn the camera off', 'switch off camera', 'कैमरा बंद', 'ক্যামেরা বন্ধ')) {
         callbacks.onStopCamera?.();
@@ -169,7 +186,7 @@ export function useVoiceCommands({
 
       if (
         callbacks.onOpenApp &&
-        has('open echosight', 'open echo sight', 'start echosight', 'start echo sight', 'open app', 'start app', 'begin app')
+        (has('open echosight', 'open echo sight', 'start echosight', 'start echo sight', 'open app', 'open the app', 'open the application', 'open up', 'start app', 'start the app', 'launch app', 'launch echosight', 'go to app', 'go to the app', 'take me to the app', 'begin app', 'open workspace', 'go to workspace', 'open the workspace', 'open camera workspace') || transcript === 'open')
       ) {
         callbacks.onOpenApp({ startCamera: false });
         return;

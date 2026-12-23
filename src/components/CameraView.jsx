@@ -69,7 +69,7 @@ export default function CameraView({
       return true;
     }
 
-    announce('Camera did not start. Please allow camera access in your browser, then say start camera again.');
+    announce('Camera did not start. Please allow camera access in your browser and try again.');
     return false;
   };
 
@@ -149,7 +149,7 @@ export default function CameraView({
         setVoiceEnabled(false);
       }
     },
-    onHelp: () => announce('Say start camera to turn on the camera, capture to take a picture, or stop camera to close it. Say currency, medicine, food, or text to change readers. Say voice off or voice on to control spoken output. Say help to hear this again.'),
+    onHelp: () => announce('The camera workspace supports hands-free camera controls, image capture, reader modes, and spoken output. The Help page lists the exact voice commands.'),
     onModeChange: (newMode) => {
       onModeChange?.(newMode);
       announce((MODE_LABELS[newMode] || 'Reader mode') + ' is ready.');
