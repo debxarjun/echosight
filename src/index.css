@@ -141,3 +141,193 @@
     border: 2px solid ButtonText;
   }
 }
+
+
+/* Explicit color scheme state: the app has both a polished midnight and light canvas. */
+html.dark {
+  color-scheme: dark;
+}
+
+html.light {
+  color-scheme: light;
+}
+
+html.dark body {
+  background-image:
+    radial-gradient(ellipse at 78% 0%, rgba(56, 221, 245, 0.06), transparent 34rem),
+    radial-gradient(ellipse at 5% 65%, rgba(139, 124, 255, 0.035), transparent 28rem);
+}
+
+html.light body {
+  background: #f3f6fb;
+  color: #17263b;
+  background-image:
+    radial-gradient(ellipse at 85% 0%, rgba(14, 116, 144, 0.07), transparent 36rem),
+    radial-gradient(ellipse at 0% 58%, rgba(109, 40, 217, 0.035), transparent 30rem);
+}
+
+/* Recolor the shared dark utility palette when light mode is selected. */
+html.light [class~="bg-midnight-950"] {
+  background-color: #f3f6fb;
+}
+
+html.light [class~="bg-midnight-950/50"] {
+  background-color: rgba(241, 245, 249, 0.78);
+}
+
+html.light [class~="bg-midnight-950/70"] {
+  background-color: rgba(255, 255, 255, 0.76);
+}
+
+html.light [class~="bg-midnight-950/80"],
+html.light [class~="bg-midnight-950/90"],
+html.light [class~="bg-midnight-950/95"] {
+  background-color: rgba(255, 255, 255, 0.94);
+}
+
+html.light [class~="bg-white/5"] {
+  background-color: rgba(15, 23, 42, 0.035);
+}
+
+html.light [class~="bg-white/10"] {
+  background-color: rgba(15, 23, 42, 0.06);
+}
+
+html.light [class~="bg-white/20"] {
+  background-color: rgba(15, 23, 42, 0.1);
+}
+
+html.light [class~="border-white/5"] {
+  border-color: #e6ebf2;
+}
+
+html.light [class~="border-white/10"] {
+  border-color: #dce4ee;
+}
+
+html.light [class~="border-white/20"] {
+  border-color: #cbd5e1;
+}
+
+html.light [class~="text-white"] {
+  color: #17263b;
+}
+
+html.light [class~="text-gray-100"] {
+  color: #1e293b;
+}
+
+html.light [class~="text-gray-200"] {
+  color: #334155;
+}
+
+html.light [class~="text-gray-300"] {
+  color: #475569;
+}
+
+html.light [class~="text-gray-400"],
+html.light [class~="text-gray-500"] {
+  color: #64748b;
+}
+
+html.light [class~="text-gray-600"] {
+  color: #475569;
+}
+
+html.light [class~="text-cyan-300"],
+html.light [class~="text-cyan-400"] {
+  color: #0e7490;
+}
+
+html.light [class~="text-violet-300"],
+html.light [class~="text-violet-400"] {
+  color: #6d28d9;
+}
+
+html.light [class~="text-emerald-300"] {
+  color: #047857;
+}
+
+html.light [class~="text-rose-300"] {
+  color: #be123c;
+}
+
+html.light [class~="text-amber-200"],
+html.light [class~="text-amber-300"] {
+  color: #92400e;
+}
+
+html.light [class~="hover:text-white"]:hover {
+  color: #0f172a;
+}
+
+html.light [class~="hover:bg-white/5"]:hover {
+  background-color: rgba(15, 23, 42, 0.035);
+}
+
+html.light [class~="hover:bg-white/10"]:hover {
+  background-color: rgba(15, 23, 42, 0.07);
+}
+
+html.light [class~="bg-rose-500"][class~="text-white"] {
+  color: #fff;
+}
+
+html.light .glass-card {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: #dce4ee;
+  color: #1e293b;
+  box-shadow: 0 14px 36px rgba(27, 45, 73, 0.055);
+}
+
+/* Keep the camera viewfinder and hero illustration dark in either theme. */
+html.light [data-theme-surface="dark"] [class~="bg-midnight-950"] {
+  background-color: #0b1020;
+}
+
+html.light [data-theme-surface="dark"] [class~="bg-midnight-950/60"] {
+  background-color: rgba(11, 16, 32, 0.6);
+}
+
+html.light [data-theme-surface="dark"] [class~="bg-white/5"] {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+html.light [data-theme-surface="dark"] [class~="bg-white/10"] {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+html.light [data-theme-surface="dark"] [class~="border-white/10"] {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html.light [data-theme-surface="dark"] [class~="text-white"] {
+  color: #fff;
+}
+
+html.light [data-theme-surface="dark"] [class~="text-gray-100"] {
+  color: #f1f5f9;
+}
+
+html.light [data-theme-surface="dark"] [class~="text-gray-200"] {
+  color: #e2e8f0;
+}
+
+html.light [data-theme-surface="dark"] [class~="text-gray-300"] {
+  color: #cbd5e1;
+}
+
+html.light [data-theme-surface="dark"] [class~="text-gray-400"] {
+  color: #94a3b8;
+}
+
+
+html.light [data-theme-surface="dark"] [class~="text-cyan-300"] { color: #67e8f9; }
+html.light [data-theme-surface="dark"] [class~="text-cyan-400"] { color: #38ddf5; }
+html.light [data-theme-surface="dark"] [class~="text-violet-300"],
+html.light [data-theme-surface="dark"] [class~="text-violet-400"] { color: #a78bfa; }
+html.light [data-theme-surface="dark"] [class~="text-rose-300"] { color: #fda4af; }
+html.light [data-theme-surface="dark"] [class~="text-amber-200"],
+html.light [data-theme-surface="dark"] [class~="text-amber-300"] { color: #fde68a; }
+html.light [data-theme-surface="dark"] [class~="text-emerald-300"] { color: #6ee7b7; }
+html.light [data-theme-surface="dark"] [class~="border-white/20"] { border-color: rgba(255, 255, 255, 0.2); }

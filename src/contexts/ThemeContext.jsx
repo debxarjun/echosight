@@ -2,6 +2,14 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 
 const THEME_STORAGE_KEY = 'echosight-theme';
 
+const applyTheme = (theme) => {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.classList.toggle('dark', theme === 'dark');
+  root.classList.toggle('light', theme === 'light');
+  root.style.colorScheme = theme;
+};
+
 const ThemeContext = createContext({
   theme: 'dark',
   toggleTheme: () => {}
@@ -9,24 +17,19 @@ const ThemeContext = createContext({
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
+    let savedTheme = 'dark';
     try {
-      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-      if (savedTheme === 'light' || savedTheme === 'dark') {
-        return savedTheme;
-      }
+      const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (storedTheme === 'light' || storedTheme === 'dark') savedTheme = storedTheme;
     } catch (e) {
       console.warn('Unable to access localStorage for theme preference:', e);
     }
-    return 'dark';
+    applyTheme(savedTheme);
+    return savedTheme;
   });
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    applyTheme(theme);
 
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);

@@ -190,7 +190,7 @@ const Landing = () => {
               </div>
 
               {/* Hero Visual: Stylized camera and example output */}
-              <div className="lg:col-span-5 flex justify-center items-center relative" aria-hidden="true">
+              <div className="lg:col-span-5 flex justify-center items-center relative" aria-hidden="true" data-theme-surface="dark">
                 {/* Concentric Radiating Sound Wave Rings */}
                 <div className="relative w-64 h-[400px] sm:w-80 sm:h-[520px] flex items-center justify-center">
                   <div className="absolute w-[360px] h-[360px] rounded-full border border-cyan-400/20 animate-ping opacity-25 pointer-events-none" aria-hidden="true" />

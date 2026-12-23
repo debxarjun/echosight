@@ -254,7 +254,7 @@ export default function CameraView({
       )}
 
       {/* Main Viewfinder / Camera Feed Container */}
-      <div className="relative flex-1 min-h-[360px] md:min-h-[460px] rounded-3xl overflow-hidden bg-black border border-white/10 shadow-2xl flex items-center justify-center">
+      <div className="relative flex-1 min-h-[360px] md:min-h-[460px] rounded-3xl overflow-hidden bg-black border border-white/10 shadow-2xl flex items-center justify-center" data-theme-surface="dark">
         {/* Real Video Element */}
         <video
           ref={videoRef}
