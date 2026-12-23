@@ -30,7 +30,12 @@ export default function CameraView({
   isAnalyzing: externalIsAnalyzing,
   analysisStatus = '',
   lastCapturedImage,
-  onModeChange
+  onModeChange,
+  autoStartCamera = false,
+  onAutoStartHandled,
+  onSpeakAnnouncement,
+  onStopSpeech,
+  onRepeatSpeech
 }) {
   const { apiKey, language, voiceEnabled, setVoiceEnabled } = useSettings();
   const fileInputRef = useRef(null);
